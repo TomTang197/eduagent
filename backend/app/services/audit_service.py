@@ -3,10 +3,12 @@ from __future__ import annotations
 from typing import Any
 
 from app.domain.models import AuditEvent
+from app.repositories.protocols import AuditEventRepository
 
 
 class AuditService:
-    def __init__(self) -> None:
+    def __init__(self, event_repository: AuditEventRepository | None = None) -> None:
+        self._event_repository = event_repository
         self._events: list[AuditEvent] = []
 
     def record(
@@ -25,6 +27,8 @@ class AuditService:
             metadata=metadata or {},
         )
         self._events.append(event)
+        if self._event_repository is not None:
+            self._event_repository.append(event)
         return event
 
     def list_events(self) -> list[AuditEvent]:
