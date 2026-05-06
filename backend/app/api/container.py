@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from app.agents.grading_agent import GradingAgent
 from app.agents.qa_agent import QAAgent
 from app.agents.resume_agent import ResumeAgent
+from app.core.config import Settings, settings as default_settings
 from app.core.rbac import Role
 from app.domain.identity import User
+from app.persistence.postgres import PostgresDatabaseSession
 from app.persistence.sql import SqlExecutor
 from app.repositories.audit import PostgresAuditEventRepository
 from app.repositories.knowledge import PostgresKnowledgeDocumentRepository
@@ -78,3 +80,16 @@ def build_repository_backed_services(executor: SqlExecutor) -> ApplicationServic
         interview_sessions=InterviewSessionService(),
         pipeline_runs=PipelineRunService(),
     )
+
+
+def build_runtime_application_services(
+    settings: Settings = default_settings,
+    session_factory: object | None = None,
+) -> ApplicationServices:
+    if settings.service_backend == "memory":
+        return build_application_services()
+    if settings.service_backend == "postgres":
+        factory = session_factory or PostgresDatabaseSession.from_url
+        executor = factory(settings.database_url)  # type: ignore[operator]
+        return build_repository_backed_services(executor)
+    raise ValueError(f"Unsupported service backend: {settings.service_backend}")

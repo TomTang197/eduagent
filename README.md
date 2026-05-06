@@ -24,3 +24,15 @@ make verify
 ```
 
 Use `docker compose up --build` when infrastructure services are required.
+
+## Database Runtime
+
+```bash
+make migration-status
+make migrate
+make seed
+```
+
+The seed command reads `EDUAGENT_SEED_ADMIN_PASSWORD` for local demo data. Do not use the example value outside local development.
+
+Set `EDUAGENT_SERVICE_BACKEND=postgres` to build the API service graph with PostgreSQL-backed repositories. The default `memory` backend keeps local contract tests lightweight.

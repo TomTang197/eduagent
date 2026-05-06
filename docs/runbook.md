@@ -12,6 +12,18 @@ make verify
 docker compose up --build
 ```
 
+## Database Setup
+
+```bash
+make migration-status
+make migrate
+make seed
+```
+
+`make seed` uses `EDUAGENT_SEED_ADMIN_PASSWORD` for the local admin password. Use a deployment secret manager for non-local environments.
+
+Set `EDUAGENT_SERVICE_BACKEND=postgres` when the API should use PostgreSQL-backed repositories. Keep `memory` for lightweight local contract runs.
+
 ## Common Incidents
 
 ### High Model Latency
