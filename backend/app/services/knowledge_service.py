@@ -63,6 +63,18 @@ class KnowledgeService:
             )
         return citations
 
+    def export_chunks(self) -> list[dict[str, str]]:
+        return [
+            {
+                "chunk_id": chunk.chunk_id,
+                "document_id": chunk.document_id,
+                "course_id": chunk.course_id,
+                "title": chunk.metadata.get("title", "Untitled"),
+                "text": chunk.text,
+            }
+            for chunk in self._chunks
+        ]
+
     def _split(self, body: str) -> list[str]:
         paragraphs = [
             part.strip()
