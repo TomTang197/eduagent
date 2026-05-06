@@ -1,4 +1,4 @@
-.PHONY: test verify backend-test english-check frontend-validate
+.PHONY: test verify backend-test english-check frontend-validate pr-scope-check migrate migration-status seed
 
 test: backend-test frontend-validate
 
@@ -13,5 +13,17 @@ frontend-validate:
 english-check:
 	python scripts/check_english_assets.py
 
+pr-scope-check:
+	python scripts/verify_pr_scope.py $$(git diff --name-only origin/cursor/persistence-repositories...HEAD)
+
 verify: test english-check
 	python scripts/verify_project.py
+
+migrate:
+	PYTHONPATH=backend python -m app.cli migrate
+
+migration-status:
+	PYTHONPATH=backend python -m app.cli migration-status
+
+seed:
+	PYTHONPATH=backend python -m app.cli seed

@@ -5,7 +5,7 @@ try:
 except ImportError:
     FastAPI = None  # type: ignore[assignment]
 
-from app.api.container import build_application_services
+from app.api.container import build_runtime_application_services
 from app.api.handlers import EduAgentApi
 from app.api.schemas import (
     GradingSubmissionRequest,
@@ -20,7 +20,7 @@ from app.core.config import settings
 
 if FastAPI is not None:
     app = FastAPI(title=settings.app_name)
-    api = EduAgentApi(build_application_services())
+    api = EduAgentApi(build_runtime_application_services(settings=settings))
 
     @app.get("/health")
     def health() -> dict[str, str]:

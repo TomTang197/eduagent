@@ -8,6 +8,7 @@ import os
 class Settings:
     app_name: str = os.getenv("APP_NAME", "EduAgent")
     app_env: str = os.getenv("APP_ENV", "local")
+    service_backend: str = os.getenv("EDUAGENT_SERVICE_BACKEND", "memory")
     database_url: str = os.getenv("DATABASE_URL", "postgresql://eduagent:eduagent@localhost:5432/eduagent")
     redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     milvus_uri: str = os.getenv("MILVUS_URI", "http://localhost:19530")
