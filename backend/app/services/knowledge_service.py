@@ -3,10 +3,12 @@ from __future__ import annotations
 import re
 
 from app.domain.models import Citation, KnowledgeChunk, KnowledgeDocument, new_id
+from app.repositories.protocols import KnowledgeDocumentRepository
 
 
 class KnowledgeService:
-    def __init__(self) -> None:
+    def __init__(self, document_repository: KnowledgeDocumentRepository | None = None) -> None:
+        self._document_repository = document_repository
         self._documents: dict[str, KnowledgeDocument] = {}
         self._chunks: list[KnowledgeChunk] = []
 
@@ -32,6 +34,8 @@ class KnowledgeService:
         )
         self._documents[document_id] = document
         self._chunks.extend(chunks)
+        if self._document_repository is not None:
+            self._document_repository.save(document)
         return document
 
     def search(self, course_id: str, query: str, limit: int = 3) -> list[Citation]:
