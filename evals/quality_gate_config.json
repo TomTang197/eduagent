@@ -1,0 +1,6 @@
+{
+  "rag_citation_coverage": 0.8,
+  "grading_teacher_adjustment_rate": 0.2,
+  "resume_actionable_suggestion_rate": 0.75,
+  "interview_report_completion_rate": 0.9
+}

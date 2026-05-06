@@ -1,0 +1,33 @@
+# Operations Runbook
+
+## Local Verification
+
+```bash
+make verify
+```
+
+## Service Startup
+
+```bash
+docker compose up --build
+```
+
+## Common Incidents
+
+### High Model Latency
+
+1. Check model provider status.
+2. Inspect request traces for retrieval or rerank bottlenecks.
+3. Enable fallback model routing if configured.
+
+### Queue Backlog
+
+1. Check worker health.
+2. Inspect Redis queue length.
+3. Scale worker replicas or pause new batch jobs.
+
+### File Access Denied Spikes
+
+1. Review recent role or class membership changes.
+2. Query audit logs by actor and resource type.
+3. Confirm signed URL generation policy.

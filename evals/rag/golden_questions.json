@@ -1,0 +1,8 @@
+[
+  {
+    "id": "rag-001",
+    "course_id": "python-backend",
+    "question": "How does FastAPI dependency injection work?",
+    "expected_citation_terms": ["FastAPI", "dependency", "services"]
+  }
+]

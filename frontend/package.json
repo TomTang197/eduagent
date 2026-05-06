@@ -1,0 +1,23 @@
+{
+  "name": "eduagent-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vue-tsc --noEmit && vite build",
+    "validate": "node scripts/validate-package.mjs && node scripts/validate-frontend.mjs"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "latest",
+    "element-plus": "latest",
+    "pinia": "latest",
+    "vite": "latest",
+    "vue": "latest",
+    "vue-router": "latest"
+  },
+  "devDependencies": {
+    "typescript": "latest",
+    "vue-tsc": "latest"
+  }
+}
