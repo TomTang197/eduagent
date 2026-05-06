@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "workspace": "/Users/tom/projects/eduagent",
+  "transcripts": {
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/25d21bc1-24ab-48af-8a48-db4afc57a92a.jsonl": {
+      "mtime": 1778054431.701977
+    },
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/subagents/f8c06f6c-2c47-43ad-922e-85d7d64733ad.jsonl": {
+      "mtime": 1778054427.2736144
+    }
+  }
+}
