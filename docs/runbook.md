@@ -24,6 +24,12 @@ make seed
 
 Set `EDUAGENT_SERVICE_BACKEND=postgres` when the API should use PostgreSQL-backed repositories. Keep `memory` for lightweight local contract runs.
 
+## RAG Runtime
+
+Set `RAG_ENABLED=true` and provide `LLM_API_KEY` to route QA answers through the runtime RAG pipeline. The default provider is `deepseek` with `LLM_MODEL=deepseek-chat` and `LLM_ENDPOINT=https://api.deepseek.com/chat/completions`.
+
+If `RAG_ENABLED=true` but `LLM_API_KEY` is empty, the API keeps the local citation-backed QA fallback. This keeps local development and contract tests deterministic without external model calls.
+
 ## Common Incidents
 
 ### High Model Latency

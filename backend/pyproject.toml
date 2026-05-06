@@ -9,6 +9,7 @@ dependencies = [
   "uvicorn[standard]",
   "pydantic",
   "pydantic-settings",
+  "pyjwt",
 ]
 
 [project.optional-dependencies]

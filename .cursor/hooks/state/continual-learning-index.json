@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "workspace": "/Users/tom/projects/eduagent",
+  "transcripts": {
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/25d21bc1-24ab-48af-8a48-db4afc57a92a.jsonl": {
+      "mtime": 1778061493.1951177
+    },
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/subagents/42fb5a76-ff75-457e-868c-c302c859ad8c.jsonl": {
+      "mtime": 1778059928.775045
+    },
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/subagents/5a134400-d3df-4318-9a36-f39061f3683d.jsonl": {
+      "mtime": 1778061504.2509139
+    },
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/subagents/97ba1358-5908-4e2a-80a6-cfb1217aa540.jsonl": {
+      "mtime": 1778054537.3997684
+    },
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/subagents/c3a494ce-33a3-4ae3-bd0a-309a606c6e9d.jsonl": {
+      "mtime": 1778055305.7644672
+    },
+    "/Users/tom/.cursor/projects/Users-tom-projects-eduagent/agent-transcripts/25d21bc1-24ab-48af-8a48-db4afc57a92a/subagents/f8c06f6c-2c47-43ad-922e-85d7d64733ad.jsonl": {
+      "mtime": 1778054593.5380752
+    }
+  }
+}

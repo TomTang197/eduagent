@@ -78,6 +78,10 @@ class QAAgent:
         yield {"event": "answer.delta", "data": {"text": result.answer}}
         yield {"event": "answer.completed", "data": {"confidence": result.confidence}}
 
+    def refresh_knowledge_index(self) -> None:
+        if self._rag_pipeline is not None:
+            self._rag_pipeline.refresh_from_knowledge_service(self._knowledge_service)
+
     def _classify_query(self, question: str) -> str:
         word_count = len(question.split())
         if word_count <= 4:

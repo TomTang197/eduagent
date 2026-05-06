@@ -106,32 +106,49 @@ class DeterministicReranker:
 class HybridRetriever:
     def __init__(
         self,
-        vector_store: InMemoryVectorStore,
+        vector_store: object,
         keyword_retriever: BM25KeywordRetriever,
-        reranker: DeterministicReranker,
+        reranker: object,
     ) -> None:
         self._vector_store = vector_store
         self._keyword_retriever = keyword_retriever
         self._reranker = reranker
 
-    def retrieve(self, course_id: str, query: str, limit: int) -> list[RetrievedChunk]:
-        candidates_by_chunk_id: dict[str, RetrievedChunk] = {}
-        for candidate in self._vector_store.search(course_id=course_id, query=query, limit=limit * 2):
-            candidates_by_chunk_id[candidate.chunk_id] = candidate
-        for candidate in self._keyword_retriever.search(course_id=course_id, query=query, limit=limit * 2):
-            existing = candidates_by_chunk_id.get(candidate.chunk_id)
-            if existing is None:
-                candidates_by_chunk_id[candidate.chunk_id] = candidate
-            else:
-                candidates_by_chunk_id[candidate.chunk_id] = RetrievedChunk(
-                    chunk_id=existing.chunk_id,
-                    document_id=existing.document_id,
-                    course_id=existing.course_id,
-                    title=existing.title,
-                    text=existing.text,
-                    score=existing.score + candidate.score,
-                )
-        return self._reranker.rerank(query=query, candidates=list(candidates_by_chunk_id.values()), limit=limit)
+    def retrieve(self, course_id: str, query: str, limit: int, rrf_k: int = 60) -> list[RetrievedChunk]:
+        """Hybrid retrieval with Reciprocal Rank Fusion (RRF).
+
+        RRF score = sum(1 / (k + rank_i)) across retrieval sources.
+        This normalizes different score scales from vector vs keyword search.
+        """
+        vector_results = self._vector_store.search(course_id=course_id, query=query, limit=limit * 2)
+        keyword_results = self._keyword_retriever.search(course_id=course_id, query=query, limit=limit * 2)
+
+        rrf_scores: dict[str, float] = {}
+        chunk_lookup: dict[str, RetrievedChunk] = {}
+
+        for rank, chunk in enumerate(vector_results):
+            rrf_scores[chunk.chunk_id] = rrf_scores.get(chunk.chunk_id, 0.0) + 1.0 / (rrf_k + rank + 1)
+            chunk_lookup[chunk.chunk_id] = chunk
+
+        for rank, chunk in enumerate(keyword_results):
+            rrf_scores[chunk.chunk_id] = rrf_scores.get(chunk.chunk_id, 0.0) + 1.0 / (rrf_k + rank + 1)
+            if chunk.chunk_id not in chunk_lookup:
+                chunk_lookup[chunk.chunk_id] = chunk
+
+        fused: list[RetrievedChunk] = []
+        for chunk_id, rrf_score in rrf_scores.items():
+            original = chunk_lookup[chunk_id]
+            fused.append(RetrievedChunk(
+                chunk_id=original.chunk_id,
+                document_id=original.document_id,
+                course_id=original.course_id,
+                title=original.title,
+                text=original.text,
+                score=round(rrf_score, 6),
+            ))
+        fused.sort(key=lambda c: c.score, reverse=True)
+
+        return self._reranker.rerank(query=query, candidates=fused, limit=limit)
 
 
 def _tokens(text: str) -> list[str]:

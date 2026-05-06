@@ -3,8 +3,8 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 
+from app.core.jwt import JwtService
 from app.core.rbac import Permission, RolePolicy
-from app.core.security import TokenSigner
 from app.domain.identity import User
 from app.repositories.protocols import UserCredentialLookup
 
@@ -23,23 +23,28 @@ class AuthService:
         users: list[User] | None = None,
         *,
         user_lookup: UserCredentialLookup | None = None,
-        signer: TokenSigner | None = None,
+        jwt_service: JwtService | None = None,
     ) -> None:
         self._user_lookup = user_lookup or InMemoryUserCredentialLookup(users or [])
         self._policy = RolePolicy()
-        self._signer = signer or TokenSigner("local-auth-secret")
+        self._jwt_service = jwt_service or JwtService("local-development-jwt-secret-key!")
 
     def login(self, email: str, password: str) -> AuthSession:
         user = self._user_lookup.find_by_email_for_auth(email)
         if user is None or not self.verify_password(password=password, password_hash=user.password_hash):
             raise PermissionError("Invalid credentials")
-        access = self._signer.sign(subject=f"access:{user.user_id}", ttl_seconds=900)
-        refresh = self._signer.sign(subject=f"refresh:{user.user_id}", ttl_seconds=86_400)
+        permissions = self._policy.permissions_for(user.role)
+        access = self._jwt_service.create_access_token(
+            user_id=user.user_id,
+            role=user.role.value,
+            permissions=sorted(p.value for p in permissions),
+        )
+        refresh = self._jwt_service.create_refresh_token(user_id=user.user_id)
         return AuthSession(
             user=user,
-            access_token=access.value,
-            refresh_token=refresh.value,
-            permissions=self._policy.permissions_for(user.role),
+            access_token=access,
+            refresh_token=refresh,
+            permissions=permissions,
         )
 
     @staticmethod

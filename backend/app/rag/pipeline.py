@@ -39,18 +39,13 @@ class RagPipeline:
         knowledge_service: KnowledgeService,
         llm_provider: LLMProvider,
     ) -> "RagPipeline":
-        chunks = knowledge_service.export_chunks()
-        embeddings = StaticEmbeddingProvider()
-        vector_store = InMemoryVectorStore(embedding_provider=embeddings)
-        vector_store.index(chunks)
         return cls(
-            retriever=HybridRetriever(
-                vector_store=vector_store,
-                keyword_retriever=BM25KeywordRetriever(chunks),
-                reranker=DeterministicReranker(),
-            ),
+            retriever=_build_hybrid_retriever(knowledge_service.export_chunks()),
             llm_provider=llm_provider,
         )
+
+    def refresh_from_knowledge_service(self, knowledge_service: KnowledgeService) -> None:
+        self._retriever = _build_hybrid_retriever(knowledge_service.export_chunks())
 
     def answer(self, question: str, course_id: str, limit: int = 3) -> RagResponse:
         chunks = self._retriever.retrieve(course_id=course_id, query=question, limit=limit)
@@ -76,3 +71,14 @@ class RagPipeline:
             citations=citations,
             retrieved_chunks=chunks,
         )
+
+
+def _build_hybrid_retriever(chunks: list[dict[str, str]]) -> HybridRetriever:
+    embeddings = StaticEmbeddingProvider()
+    vector_store = InMemoryVectorStore(embedding_provider=embeddings)
+    vector_store.index(chunks)
+    return HybridRetriever(
+        vector_store=vector_store,
+        keyword_retriever=BM25KeywordRetriever(chunks),
+        reranker=DeterministicReranker(),
+    )

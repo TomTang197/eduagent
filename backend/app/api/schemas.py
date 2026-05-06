@@ -51,6 +51,21 @@ class QuestionResponse:
 
 
 @dataclass(frozen=True)
+class KnowledgeDocumentRequest:
+    course_id: str
+    title: str
+    body: str
+
+
+@dataclass(frozen=True)
+class KnowledgeDocumentResponse:
+    document_id: str
+    course_id: str
+    title: str
+    chunk_count: int
+
+
+@dataclass(frozen=True)
 class GradingSubmissionRequest:
     submission_id: str
     answers: dict[str, str]
@@ -124,3 +139,27 @@ class PipelineRunResponse:
     status: str
     complexity_score: int
     steps: list[dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class JobSubmitRequest:
+    task_name: str
+    payload: dict[str, Any]
+    max_retries: int = 3
+
+
+@dataclass(frozen=True)
+class JobSubmitResponse:
+    job_id: str
+    status: str
+
+
+@dataclass(frozen=True)
+class JobStatusResponse:
+    job_id: str
+    task_name: str
+    status: str
+    result: Any
+    error: str | None
+    attempts: int
+

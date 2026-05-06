@@ -1,11 +1,34 @@
 from __future__ import annotations
 
+import json
 from typing import Protocol
+from urllib import request
 
 
 class JsonTransport(Protocol):
     def post_json(self, url: str, headers: dict[str, str], payload: dict[str, object]) -> dict[str, object]:
         pass
+
+
+class HttpJsonTransport:
+    def __init__(
+        self,
+        opener: object | None = None,
+        timeout_seconds: float = 20.0,
+    ) -> None:
+        self._opener = opener or request.urlopen
+        self._timeout_seconds = timeout_seconds
+
+    def post_json(self, url: str, headers: dict[str, str], payload: dict[str, object]) -> dict[str, object]:
+        body = json.dumps(payload).encode("utf-8")
+        http_request = request.Request(
+            url=url,
+            data=body,
+            headers=headers,
+            method="POST",
+        )
+        with self._opener(http_request, timeout=self._timeout_seconds) as response:  # type: ignore[misc]
+            return json.loads(response.read().decode("utf-8"))
 
 
 class DeepSeekChatProvider:

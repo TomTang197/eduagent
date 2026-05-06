@@ -5,6 +5,7 @@ from app.api.handlers import EduAgentApi
 from app.api.schemas import (
     GradingSubmissionRequest,
     InterviewStartRequest,
+    KnowledgeDocumentRequest,
     LoginRequest,
     PipelineRunRequest,
     QuestionRequest,
@@ -29,6 +30,26 @@ class ApiContractTest(unittest.TestCase):
         )
         self.assertGreaterEqual(answer.confidence, 0.5)
         self.assertGreater(len(answer.citations), 0)
+
+        document = api.register_knowledge_document(
+            KnowledgeDocumentRequest(
+                course_id="python-backend",
+                title="Redis Queue Operations",
+                body="Redis queues buffer asynchronous grading tasks for worker processes.",
+            )
+        )
+        self.assertEqual(document.course_id, "python-backend")
+        self.assertEqual(document.title, "Redis Queue Operations")
+        self.assertGreaterEqual(document.chunk_count, 1)
+
+        refreshed_answer = api.answer_question(
+            QuestionRequest(
+                question="How do Redis queues support grading workers?",
+                course_id="python-backend",
+                conversation_id="conversation-api-knowledge-1",
+            )
+        )
+        self.assertEqual(refreshed_answer.citations[0].title, "Redis Queue Operations")
 
         grading = api.grade_submission(
             GradingSubmissionRequest(
@@ -75,6 +96,7 @@ class ApiContractTest(unittest.TestCase):
 
         paths = {route.path for route in api.route_manifest()}
         self.assertIn("/auth/login", paths)
+        self.assertIn("/knowledge/documents", paths)
         self.assertIn("/qa/answer", paths)
         self.assertIn("/grading/submissions", paths)
         self.assertIn("/resumes/reviews", paths)

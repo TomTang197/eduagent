@@ -10,11 +10,14 @@ const backendHandlers = readFileSync(
 const expectedPaths = [
   '/health',
   '/auth/login',
+  '/knowledge/documents',
   '/qa/answer',
   '/grading/submissions',
   '/resumes/reviews',
   '/interviews',
   '/pipelines/run',
+  '/jobs',
+  '/jobs/{job_id}',
 ];
 
 for (const path of expectedPaths) {

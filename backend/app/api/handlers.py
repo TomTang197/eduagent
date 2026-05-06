@@ -7,6 +7,11 @@ from app.api.schemas import (
     GradingSubmissionResponse,
     InterviewStartRequest,
     InterviewStartResponse,
+    JobStatusResponse,
+    JobSubmitRequest,
+    JobSubmitResponse,
+    KnowledgeDocumentRequest,
+    KnowledgeDocumentResponse,
     LoginRequest,
     LoginResponse,
     PipelineRunRequest,
@@ -29,11 +34,14 @@ class EduAgentApi:
         return [
             RouteManifestItem(method="GET", path="/health", name="health"),
             RouteManifestItem(method="POST", path="/auth/login", name="login"),
+            RouteManifestItem(method="POST", path="/knowledge/documents", name="register_knowledge_document"),
             RouteManifestItem(method="POST", path="/qa/answer", name="answer_question"),
             RouteManifestItem(method="POST", path="/grading/submissions", name="grade_submission"),
             RouteManifestItem(method="POST", path="/resumes/reviews", name="review_resume"),
             RouteManifestItem(method="POST", path="/interviews", name="start_interview"),
             RouteManifestItem(method="POST", path="/pipelines/run", name="run_pipeline"),
+            RouteManifestItem(method="POST", path="/jobs", name="submit_job"),
+            RouteManifestItem(method="GET", path="/jobs/{job_id}", name="job_status"),
         ]
 
     def login(self, request: LoginRequest) -> LoginResponse:
@@ -66,6 +74,20 @@ class EduAgentApi:
                 for citation in result.citations
             ],
             trace=result.trace,
+        )
+
+    def register_knowledge_document(self, request: KnowledgeDocumentRequest) -> KnowledgeDocumentResponse:
+        document = self._services.knowledge.ingest_document(
+            course_id=request.course_id,
+            title=request.title,
+            body=request.body,
+        )
+        self._services.qa_agent.refresh_knowledge_index()
+        return KnowledgeDocumentResponse(
+            document_id=document.document_id,
+            course_id=document.course_id,
+            title=document.title,
+            chunk_count=len(document.chunks),
         )
 
     def grade_submission(self, request: GradingSubmissionRequest) -> GradingSubmissionResponse:
@@ -133,4 +155,25 @@ class EduAgentApi:
             status=completed.status,
             complexity_score=completed.complexity_score,
             steps=completed.steps,
+        )
+
+    def submit_job(self, request: JobSubmitRequest) -> JobSubmitResponse:
+        job = self._services.broker.enqueue(
+            task_name=request.task_name,
+            payload=request.payload,
+            max_retries=request.max_retries,
+        )
+        return JobSubmitResponse(job_id=job.job_id, status=job.status.value)
+
+    def job_status(self, job_id: str) -> JobStatusResponse:
+        job = self._services.broker.get_job(job_id)
+        if job is None:
+            raise KeyError(f"Unknown job: {job_id}")
+        return JobStatusResponse(
+            job_id=job.job_id,
+            task_name=job.task_name,
+            status=job.status.value,
+            result=job.result,
+            error=job.error,
+            attempts=job.attempts,
         )
