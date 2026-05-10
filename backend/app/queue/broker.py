@@ -55,7 +55,7 @@ class TaskBroker(Protocol):
 # ── Task registry ──────────────────────────────────────────────────────
 
 
-TaskHandler = Callable[[dict[str, Any]], Any]
+TaskHandler = Callable[[dict[str, Any], Any], Any]
 
 _TASK_REGISTRY: dict[str, TaskHandler] = {}
 
@@ -262,8 +262,9 @@ class RedisBroker:
 class Worker:
     """Consumes jobs from a broker and executes registered task handlers."""
 
-    def __init__(self, broker: TaskBroker) -> None:
+    def __init__(self, broker: TaskBroker, context: Any = None) -> None:
         self._broker = broker
+        self._context = context
         self._running = False
 
     def process_one(self) -> bool:
@@ -278,7 +279,7 @@ class Worker:
             return True
 
         try:
-            result = handler(job.payload)
+            result = handler(job.payload, self._context)
             self._broker.complete(job.job_id, result)
         except Exception as exc:
             self._broker.fail(job.job_id, str(exc))

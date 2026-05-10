@@ -10,6 +10,13 @@ dependencies = [
   "pydantic",
   "pydantic-settings",
   "pyjwt",
+  "minio",
+  "redis",
+  "pymilvus",
+  "langgraph",
+  "langchain-core",
+  "structlog",
+  "prometheus-client",
 ]
 
 [project.optional-dependencies]

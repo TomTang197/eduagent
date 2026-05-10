@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from app.domain.models import Citation, KnowledgeChunk, KnowledgeDocument, new_id
 from app.repositories.protocols import KnowledgeDocumentRepository
 
 
 class KnowledgeService:
-    def __init__(self, document_repository: KnowledgeDocumentRepository | None = None) -> None:
+    def __init__(self, document_repository: KnowledgeDocumentRepository | None = None, vector_store: Any | None = None) -> None:
         self._document_repository = document_repository
+        self._vector_store = vector_store
         self._documents: dict[str, KnowledgeDocument] = {}
         self._chunks: list[KnowledgeChunk] = []
 

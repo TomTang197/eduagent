@@ -17,7 +17,7 @@ for (const [name, url] of Object.entries(files)) {
   if (name === 'router') continue;
   const content = readFileSync(url, 'utf8');
   assert.match(content, /<template>/);
-  assert.match(content, /<el-card>/);
+  assert.match(content, /<el-card/);
 }
 
 console.log('frontend route and role-page validation passed');

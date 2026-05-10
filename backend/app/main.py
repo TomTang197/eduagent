@@ -14,7 +14,7 @@ from app.api.dependencies import (
 )
 from app.api.handlers import EduAgentApi
 from app.api.metrics import build_metrics_endpoint
-from app.api.middleware import AuditMiddleware, RequestIDMiddleware
+from app.api.middleware import AuditMiddleware, PrometheusMiddleware, RequestIDMiddleware
 from app.api.schemas import (
     GradingSubmissionRequest,
     InterviewStartRequest,
@@ -27,10 +27,18 @@ from app.api.schemas import (
 )
 from app.core.config import settings
 from app.core.jwt import JwtService
+from app.core.logging import configure_logging
+from app.core.prometheus import APP_INFO
 from app.core.rbac import Permission
 
 
 if FastAPI is not None:
+    configure_logging(
+        json_output=settings.app_env != "local",
+        log_level="DEBUG" if settings.app_env == "local" else "INFO",
+    )
+    APP_INFO.info({"version": "0.1.0", "environment": settings.app_env})
+
     app = FastAPI(title=settings.app_name)
 
     # ── Middleware (outermost = first in stack) ──────────────────────────
@@ -38,6 +46,7 @@ if FastAPI is not None:
     api = EduAgentApi(services)
 
     app.add_middleware(RequestIDMiddleware)
+    app.add_middleware(PrometheusMiddleware)
     app.add_middleware(AuditMiddleware, audit_service=services.audit)
 
     # ── JWT wiring ──────────────────────────────────────────────────────

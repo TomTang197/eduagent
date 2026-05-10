@@ -95,7 +95,8 @@ class TaskRegistryContractTest(unittest.TestCase):
         handler = get_task_handler("index_knowledge")
         self.assertIsNotNone(handler)
         assert handler is not None
-        result = handler({"course_id": "python-backend"})
+        context = build_application_services()
+        result = handler({"course_id": "python-backend"}, context)
         self.assertEqual(result["status"], "indexed")
         self.assertEqual(result["course_id"], "python-backend")
 
@@ -104,7 +105,8 @@ class WorkerContractTest(unittest.TestCase):
     def test_worker_processes_and_completes_job(self) -> None:
         broker = InMemoryBroker()
         broker.enqueue("index_knowledge", {"course_id": "python-backend"})
-        worker = Worker(broker)
+        context = build_application_services()
+        worker = Worker(broker, context)
 
         processed = worker.run_batch(max_jobs=10)
         self.assertEqual(processed, 1)
@@ -115,7 +117,8 @@ class WorkerContractTest(unittest.TestCase):
     def test_worker_handles_unknown_task(self) -> None:
         broker = InMemoryBroker()
         job = broker.enqueue("nonexistent_task", {})
-        worker = Worker(broker)
+        context = build_application_services()
+        worker = Worker(broker, context)
         worker.process_one()
 
         failed = broker.get_job(job.job_id)
@@ -128,7 +131,8 @@ class WorkerContractTest(unittest.TestCase):
         broker.enqueue("generate_report", {"report_type": "student", "target_id": "s1"})
         broker.enqueue("batch_grade", {"submission_ids": ["sub-1", "sub-2"]})
 
-        worker = Worker(broker)
+        context = build_application_services()
+        worker = Worker(broker, context)
         processed = worker.run_batch()
         self.assertEqual(processed, 3)
 

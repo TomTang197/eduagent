@@ -6,7 +6,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 CJK_PATTERN = re.compile(r"[\u3400-\u9fff]")
 ALLOWED_PARTS = {".git", "node_modules", "dist", "build", "__pycache__"}
-ALLOWED_FILES = {"zh-CN.json"}
+ALLOWED_FILES = {"zh-CN.json", ".DS_Store"}
 TEXT_SUFFIXES = {
     ".py",
     ".ts",

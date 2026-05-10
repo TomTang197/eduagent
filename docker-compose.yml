@@ -59,7 +59,8 @@ services:
 
   worker:
     build:
-      context: ./workers
+      context: ./backend
+    command: ["python", "-m", "app.worker"]
     env_file: .env.example
     depends_on:
       - backend

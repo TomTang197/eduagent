@@ -1,50 +1,42 @@
-"""Prometheus metrics exporter stub.
+"""Prometheus metrics exporter.
 
-Exposes application metrics for Prometheus scraping. In a production environment,
-this would use prometheus_client to expose real gauges, counters, and histograms.
-Here we provide a lightweight implementation for observability setup.
+Replaces the old stub with a real prometheus_client exposition endpoint.
+The ``/metrics`` route returns metrics in the standard Prometheus text
+format, suitable for scraping by a Prometheus server.
 """
 
 from __future__ import annotations
 
-import time
 from typing import Callable
 
 try:
     from starlette.requests import Request
-    from starlette.responses import PlainTextResponse
+    from starlette.responses import Response
 except ImportError:
     Request = object  # type: ignore
-    PlainTextResponse = object  # type: ignore
+    Response = object  # type: ignore
 
-from app.services.observability_service import ObservabilityService
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    generate_latest,
+)
 
 
-def build_metrics_endpoint(observability: ObservabilityService) -> Callable[[Request], PlainTextResponse]:
-    """Returns a handler for the /metrics endpoint in Prometheus format."""
-    
-    def metrics_handler(request: Request) -> PlainTextResponse:
-        lines = []
-        
-        # System Metrics Stub
-        lines.append("# HELP eduagent_uptime_seconds Time since service start")
-        lines.append("# TYPE eduagent_uptime_seconds gauge")
-        # Assuming ObservabilityService might hold start time or we mock it
-        lines.append(f"eduagent_uptime_seconds {time.time()}")
-        
-        # Extract basic metrics from ObservabilityService
-        # In a real impl, ObservabilityService would expose these properly
-        lines.append("# HELP eduagent_custom_metrics_count Count of custom metrics recorded")
-        lines.append("# TYPE eduagent_custom_metrics_count gauge")
-        lines.append(f"eduagent_custom_metrics_count {observability.metric_count()}")
+def build_metrics_endpoint(observability: object = None) -> Callable[..., Response]:  # type: ignore[assignment]
+    """Returns a handler for the /metrics endpoint in Prometheus format.
 
-        # Ensure response ends with a newline
-        output = "\\n".join(lines) + "\\n"
-        
-        # If PlainTextResponse is mocked out in tests, just return the string
-        if PlainTextResponse is object:
-            return output  # type: ignore
+    The *observability* parameter is accepted for backwards compatibility
+    with existing wiring in ``main.py`` but is no longer used — metrics
+    are sourced directly from the ``prometheus_client`` global registry.
+    """
 
-        return PlainTextResponse(output)
+    def metrics_handler(request: object) -> Response:  # type: ignore[override]
+        body = generate_latest()
+        if Response is object:  # lightweight test fallback
+            return body  # type: ignore[return-value]
+        return Response(  # type: ignore[call-arg]
+            content=body,
+            media_type=CONTENT_TYPE_LATEST,
+        )
 
     return metrics_handler

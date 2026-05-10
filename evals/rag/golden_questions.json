@@ -4,5 +4,119 @@
     "course_id": "python-backend",
     "question": "How does FastAPI dependency injection work?",
     "expected_citation_terms": ["FastAPI", "dependency", "services"]
+  },
+  {
+    "id": "rag-002",
+    "course_id": "python-backend",
+    "question": "What is the difference between path parameters and query parameters in FastAPI?",
+    "expected_citation_terms": ["path", "parameter", "query"]
+  },
+  {
+    "id": "rag-003",
+    "course_id": "python-backend",
+    "question": "How do you implement authentication middleware in a FastAPI application?",
+    "expected_citation_terms": ["authentication", "middleware", "JWT"]
+  },
+  {
+    "id": "rag-004",
+    "course_id": "python-backend",
+    "question": "Explain how database migrations work with PostgreSQL.",
+    "expected_citation_terms": ["migration", "database", "PostgreSQL"]
+  },
+  {
+    "id": "rag-005",
+    "course_id": "python-backend",
+    "question": "What are the best practices for error handling in REST APIs?",
+    "expected_citation_terms": ["error", "handling", "API"]
+  },
+  {
+    "id": "rag-006",
+    "course_id": "python-backend",
+    "question": "How does async/await work in Python web frameworks?",
+    "expected_citation_terms": ["async", "await", "Python"]
+  },
+  {
+    "id": "rag-007",
+    "course_id": "python-backend",
+    "question": "What is the repository pattern and why use it?",
+    "expected_citation_terms": ["repository", "pattern", "data"]
+  },
+  {
+    "id": "rag-008",
+    "course_id": "python-backend",
+    "question": "How do you implement rate limiting in a web service?",
+    "expected_citation_terms": ["rate", "limit", "request"]
+  },
+  {
+    "id": "rag-009",
+    "course_id": "data-structures",
+    "question": "Explain the time complexity of binary search.",
+    "expected_citation_terms": ["binary", "search", "O(log n)"]
+  },
+  {
+    "id": "rag-010",
+    "course_id": "data-structures",
+    "question": "What is the difference between a stack and a queue?",
+    "expected_citation_terms": ["stack", "queue", "FIFO"]
+  },
+  {
+    "id": "rag-011",
+    "course_id": "data-structures",
+    "question": "How does a hash table handle collisions?",
+    "expected_citation_terms": ["hash", "collision", "chaining"]
+  },
+  {
+    "id": "rag-012",
+    "course_id": "data-structures",
+    "question": "Explain depth-first search vs breadth-first search.",
+    "expected_citation_terms": ["DFS", "BFS", "graph"]
+  },
+  {
+    "id": "rag-013",
+    "course_id": "software-engineering",
+    "question": "What are the SOLID principles in object-oriented design?",
+    "expected_citation_terms": ["SOLID", "single", "responsibility"]
+  },
+  {
+    "id": "rag-014",
+    "course_id": "software-engineering",
+    "question": "How does continuous integration differ from continuous deployment?",
+    "expected_citation_terms": ["CI", "CD", "deployment"]
+  },
+  {
+    "id": "rag-015",
+    "course_id": "software-engineering",
+    "question": "Explain the observer pattern and its use cases.",
+    "expected_citation_terms": ["observer", "pattern", "event"]
+  },
+  {
+    "id": "rag-016",
+    "course_id": "python-backend",
+    "question": "How do you structure a monorepo with separate backend and frontend packages?",
+    "expected_citation_terms": ["monorepo", "backend", "frontend"]
+  },
+  {
+    "id": "rag-017",
+    "course_id": "python-backend",
+    "question": "What is the purpose of Pydantic models in FastAPI request validation?",
+    "expected_citation_terms": ["Pydantic", "validation", "model"]
+  },
+  {
+    "id": "rag-018",
+    "course_id": "python-backend",
+    "question": "How does connection pooling improve database performance?",
+    "expected_citation_terms": ["connection", "pool", "performance"]
+  },
+  {
+    "id": "rag-019",
+    "course_id": "data-structures",
+    "question": "What is a balanced binary tree and why does balance matter?",
+    "expected_citation_terms": ["balanced", "tree", "height"]
+  },
+  {
+    "id": "rag-020",
+    "course_id": "software-engineering",
+    "question": "How do you implement feature flags in a production system?",
+    "expected_citation_terms": ["feature", "flag", "toggle"]
   }
 ]

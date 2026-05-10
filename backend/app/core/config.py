@@ -32,6 +32,7 @@ class Settings:
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
     embedding_endpoint: str = os.getenv("EMBEDDING_ENDPOINT", "https://api.openai.com/v1/embeddings")
     embedding_dimensions: int = int(os.getenv("EMBEDDING_DIMENSIONS", "512"))
+    cohere_api_key: str = os.getenv("COHERE_API_KEY", "")
 
 
 settings = Settings()

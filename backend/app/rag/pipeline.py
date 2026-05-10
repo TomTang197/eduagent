@@ -38,14 +38,36 @@ class RagPipeline:
         cls,
         knowledge_service: KnowledgeService,
         llm_provider: LLMProvider,
+        reranker: Any | None = None,
     ) -> "RagPipeline":
-        return cls(
-            retriever=_build_hybrid_retriever(knowledge_service.export_chunks()),
-            llm_provider=llm_provider,
+        from app.rag.retrieval import DeterministicReranker
+        # Use knowledge_service._vector_store if it exists, otherwise InMemory
+        v_store = getattr(knowledge_service, "_vector_store", None)
+        if v_store is None:
+            embeddings = StaticEmbeddingProvider()
+            v_store = InMemoryVectorStore(embedding_provider=embeddings)
+            v_store.index(knowledge_service.export_chunks())
+            
+        retriever = HybridRetriever(
+            vector_store=v_store,
+            keyword_retriever=BM25KeywordRetriever(knowledge_service.export_chunks()),
+            reranker=reranker or DeterministicReranker(),
         )
+        return cls(retriever=retriever, llm_provider=llm_provider)
 
-    def refresh_from_knowledge_service(self, knowledge_service: KnowledgeService) -> None:
-        self._retriever = _build_hybrid_retriever(knowledge_service.export_chunks())
+    def refresh_from_knowledge_service(self, knowledge_service: KnowledgeService, reranker: Any | None = None) -> None:
+        from app.rag.retrieval import DeterministicReranker
+        v_store = getattr(knowledge_service, "_vector_store", None)
+        if v_store is None:
+            embeddings = StaticEmbeddingProvider()
+            v_store = InMemoryVectorStore(embedding_provider=embeddings)
+            v_store.index(knowledge_service.export_chunks())
+            
+        self._retriever = HybridRetriever(
+            vector_store=v_store,
+            keyword_retriever=BM25KeywordRetriever(knowledge_service.export_chunks()),
+            reranker=reranker or getattr(self._retriever, "_reranker", DeterministicReranker()),
+        )
 
     def answer(self, question: str, course_id: str, limit: int = 3) -> RagResponse:
         chunks = self._retriever.retrieve(course_id=course_id, query=question, limit=limit)
@@ -71,14 +93,3 @@ class RagPipeline:
             citations=citations,
             retrieved_chunks=chunks,
         )
-
-
-def _build_hybrid_retriever(chunks: list[dict[str, str]]) -> HybridRetriever:
-    embeddings = StaticEmbeddingProvider()
-    vector_store = InMemoryVectorStore(embedding_provider=embeddings)
-    vector_store.index(chunks)
-    return HybridRetriever(
-        vector_store=vector_store,
-        keyword_retriever=BM25KeywordRetriever(chunks),
-        reranker=DeterministicReranker(),
-    )
